@@ -1,0 +1,189 @@
+-Configuración de Vlan (recomendado | Switches)
+
+*Area1
+
+Entra a la configuración
+vlan 10
+name Ventas
+vlan 20
+name RRHH
+vlan 99
+name IT
+vlan 100
+name Server
+
+- Asignación de Vlans (Switches)
+
+
+switchport mode access
+switchport acces vlan 10
+
+
+switchport mode access
+switchport acces vlan 20
+
+
+switchport mode access
+switchport acces vlan 99
+
+switchport mode access
+switchport acces vlan 100
+
+- Configuración del Servidor y Switch2
+
+El Switch2 (el que está conectado al servidor) debe tener el puerto del servidor en modo acceso en la VLAN 100.
+
+En el Servidor: Configura la IP estática 192.168.100.2, máscara 255.255.255.0 y gateway 192.168.100.1.
+
+En Services > DHCP: Crea los 3 pools (uno para cada red de PCs) asegurándote de que el "Default Gateway" de cada pool sea la IP que pusiste en la subinterfaz del router correspondiente.
+
+- Configuración de Trunks y Etherchannel (Switches Multiplayer)
+
+Switch# configure terminal
+Switch(config)# vlan 10
+Switch(config)# vlan 20
+Switch(config)# vlan 99
+Switch(config)# vlan 100 # VLAN para el Servidor
+
+Switch(config)# interface range Gi0/1 - 2, Fa0/1 - 5 
+Switch(config-if)# switchport trunk encapsulation dot1q
+Switch(config-if)# switchport mode trunk
+
+- Configuración del Router
+
+Como es Router-on-a-Stick, el puerto del router que baja al switch central debe estar dividido:
+
+Router(config)# interface Gig0/0
+Router(config-if)# no shutdown
+
+# VLAN 10
+Router(config)# interface Gig0/0.10
+Router(config-subif)# encapsulation dot1Q 10
+Router(config-subif)# ip address 192.168.10.1 255.255.255.0
+Router(config-subif)# ip helper-address 192.168.100.2 # IP del Server
+
+# VLAN 20
+Router(config)# interface Gig0/0.20
+Router(config-subif)# encapsulation dot1Q 20
+Router(config-subif)# ip address 192.168.20.1 255.255.255.0
+Router(config-subif)# ip helper-address 192.168.100.2
+
+# VLAN 99
+Router(config)# interface Gig0/0.99
+Router(config-subif)# encapsulation dot1Q 99
+Router(config-subif)# ip address 192.168.99.1 255.255.255.0
+Router(config-subif)# ip helper-address 192.168.100.2
+
+# VLAN 100 (Servidor)
+Router(config)# interface Gig0/0.100
+Router(config-subif)# encapsulation dot1Q 100
+Router(config-subif)# ip address 192.168.100.1 255.255.255.0
+
+*Area 2
+
+Entra a la configuración
+vlan 10
+name Ventas
+vlan 20
+name RRHH
+vlan 99
+name IT
+vlan 100
+name Server
+
+- Asignación de Vlans (Switches)
+
+
+switchport mode access
+switchport acces vlan 10
+
+
+switchport mode access
+switchport acces vlan 20
+
+
+switchport mode access
+switchport acces vlan 99
+
+switchport mode access
+switchport acces vlan 100
+
+- Configuración del Servidor y Switch2
+
+El Switch2 (el que está conectado al servidor) debe tener el puerto del servidor en modo acceso en la VLAN 100.
+
+En el Servidor: Configura la IP estática 192.168.200.10, máscara 255.255.255.0 y gateway 192.168.200.1.
+
+En Services > DHCP: Crea los 3 pools (uno para cada red de PCs) asegurándote de que el "Default Gateway" de cada pool sea la IP que pusiste en la subinterfaz del router correspondiente.
+
+- Configuración de Trunks y Etherchannel (Switches Multiplayer)
+
+Switch# configure terminal
+Switch(config)# vlan 10
+Switch(config)# vlan 20
+Switch(config)# vlan 99
+Switch(config)# vlan 100 # VLAN para el Servidor
+
+Switch(config)# interface range Gi0/1 - 2, Fa0/1 - 5 
+Switch(config-if)# switchport trunk encapsulation dot1q
+Switch(config-if)# switchport mode trunk
+
+- Configuración del Router
+
+Como es Router-on-a-Stick, el puerto del router que baja al switch central debe estar dividido:
+
+Router(config)# interface Gig0/0
+Router(config-if)# no shutdown
+
+# VLAN 10
+Router(config)# interface Gig0/0.10
+Router(config-subif)# encapsulation dot1Q 10
+Router(config-subif)# ip address 192.168.110.1 255.255.255.0
+Router(config-subif)# ip helper-address 192.168.200.10 # IP del Server
+
+# VLAN 20
+Router(config)# interface Gig0/0.20
+Router(config-subif)# encapsulation dot1Q 20
+Router(config-subif)# ip address 192.168.120.1 255.255.255.0
+Router(config-subif)# ip helper-address 192.168.200.10
+
+# VLAN 99
+Router(config)# interface Gig0/0.99
+Router(config-subif)# encapsulation dot1Q 30
+Router(config-subif)# ip address 192.168.199.1 255.255.255.0
+Router(config-subif)# ip helper-address 192.168.200.10
+
+# VLAN 100 (Servidor)
+Router(config)# interface Gig0/0.100
+Router(config-subif)# encapsulation dot1Q 100
+Router(config-subif)# ip address 192.168.200.1 255.255.255.0
+
+- Configuración del Enlace Serial (los dos routers)
+
+Router 1
+
+Router1(config)# interface Serial0/0/0
+Router1(config-if)# ip address 10.0.0.1 255.255.255.252
+Router1(config-if)# clock rate 128000  # Solo en el lado DCE (el del reloj)
+Router1(config-if)# no shutdown
+
+Router 2
+
+Router2(config)# interface Serial0/0/0
+Router2(config-if)# ip address 10.0.0.2 255.255.255.252
+Router2(config-if)# no shutdown
+
+definir la Ruta estactica en los dos Routers, se define las IPs serial contraria
+
+Router 1
+
+Router1(config)# ip route 192.168.110.0 255.255.255.0 10.0.0.2
+Router1(config)# ip route 192.168.120.0 255.255.255.0 10.0.0.2
+Router1(config)# ip route 192.168.199.0 255.255.255.0 10.0.0.2
+
+Router 2
+
+Router1(config)# ip route 192.168.10.0 255.255.255.0 10.0.0.1
+Router1(config)# ip route 192.168.20.0 255.255.255.0 10.0.0.1
+Router1(config)# ip route 192.168.99.0 255.255.255.0 10.0.0.1
+
