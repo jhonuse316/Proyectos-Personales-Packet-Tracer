@@ -1,0 +1,94 @@
+Configuración del Modo Trunk y de la velocidad deL Switch 0 y 1, también hacer el EtherChannel de los dos switches
+
+interface FastEthernet0/1
+ shutdown
+ switchport mode trunk
+ duplex full
+ speed 100
+ channel-group 1 mode on
+ switchport trunk allowed vlan 10,20,100
+
+
+interface FastEthernet0/2
+ shutdown	
+ switchport mode trunk
+ duplex full
+ speed 100
+ channel-group 1 mode on
+ switchport trunk allowed vlan 10,20,100
+
+Configuración troncal en el Switch 3
+
+interface FastEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,100
+
+interface FastEthernet0/2	
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,100
+
+interface FastEthernet0/3 *Este es que va conectado al router*	
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,100
+
+interface Port-channel 1	
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,100
+
+Forzar el switch 1 como "Root Bridge"(El jefe)
+
+interface portchannel 1
+spanning-tree vlan 1 priority 4096
+
+*Opcional: Si quieres que ese cambio sea instantáneo (que no tarde muchos segundos en ponerse verde/naranja), puedes probar a cambiar el modo de STP a uno más moderno llamado Rapid-PVST.
+
+En los tres switches pon el comando:
+spanning-tree mode rapid-pvst
+
+Configuración de Vlan(Switche)
+
+Switch 1, 2 y 3
+
+configure terminal
+vlan 10
+name Ventas
+vlan 20
+name Administración
+vlan 100
+name Server
+
+Asignación de Vlans en los switches
+
+Switch 1
+
+interface range f0/4-7
+switchport mode access
+switchport access vlan 10
+
+Switch 2
+
+interface range f0/4-7
+switchport mode access
+switchport access vlan 20
+
+Configuración del router
+
+asignación de ip preterminado al puerto G0/1
+
+interface g0/1
+ip address 192.168.100.1 255.255.255.0
+
+
+Después el Router-on-a-Stick:
+
+# VLAN 10
+interface Gig0/0.10
+encapsulation dot1Q 10
+ip address 192.168.10.1 255.255.255.0
+ip helper-address 192.168.100.2 # IP del Server
+
+# VLAN 20
+interface Gig0/0.20
+encapsulation dot1Q 20
+ip address 192.168.20.1 255.255.255.0
+ip helper-address 192.168.100.2
